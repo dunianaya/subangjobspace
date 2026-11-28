@@ -1,5 +1,5 @@
 @echo off
-title Subang Job Space - Setup, AutoStart & Start Server
+title Subang Job Space - Setup, AutoStart ^& Start Server
 color 0A
 setlocal enabledelayedexpansion
 
