@@ -32,24 +32,35 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
-echo [1/6] Menginstall dependencies backend...
+echo [1/6] Mengecek dependencies backend...
 cd /d "%BACKEND_DIR%"
-call npm install --omit=dev
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Gagal install dependencies backend.
-    pause
-    exit /b 1
+if not exist "node_modules" (
+    echo   -^> node_modules belum ada, menginstall dependencies backend...
+    call npm install --omit=dev
+    if !ERRORLEVEL! NEQ 0 (
+        echo [ERROR] Gagal install dependencies backend.
+        pause
+        exit /b 1
+    )
+) else (
+    echo   -^> node_modules backend sudah ada, dilewati ^(tidak download ulang^).
 )
 
 echo.
-echo [2/6] Menginstall dependencies frontend ^& build produksi...
+echo [2/6] Mengecek dependencies frontend ^& build produksi...
 cd /d "%FRONTEND_DIR%"
-call npm install
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Gagal install dependencies frontend.
-    pause
-    exit /b 1
+if not exist "node_modules" (
+    echo   -^> node_modules belum ada, menginstall dependencies frontend...
+    call npm install
+    if !ERRORLEVEL! NEQ 0 (
+        echo [ERROR] Gagal install dependencies frontend.
+        pause
+        exit /b 1
+    )
+) else (
+    echo   -^> node_modules frontend sudah ada, dilewati ^(tidak download ulang^).
 )
+echo   -^> Melakukan build produksi frontend...
 call npm run build
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Gagal build frontend.
@@ -107,12 +118,16 @@ if %ERRORLEVEL% EQU 0 (
 
 echo.
 echo ========================================================
-echo    SELESAI! MENJALANKAN SERVER DI BACKGROUND...
+echo    SELESAI! MENJALANKAN / RESTART SERVER DI BACKGROUND...
 echo ========================================================
-echo Aplikasi berjalan di : http://localhost:5000
+echo Akses di Server      : http://localhost:5000
+echo Akses dari Luar      : http://IP_SERVER:5000
 echo Log server tersimpan : %BACKEND_DIR%\server.log
 echo AutoStart Startup    : Aktif (via SubangJobSpace-AutoStart.vbs)
 echo.
+
+:: Hentikan proses node server.js lama (jika sedang jalan) agar port 5000 bebas
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*server.js*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 
 wscript.exe "%VBS_FILE%"
 echo Server sudah dijalankan di background! Jendela ini aman untuk ditutup.
