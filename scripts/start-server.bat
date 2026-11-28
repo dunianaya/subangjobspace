@@ -1,0 +1,119 @@
+@echo off
+title Subang Job Space - Setup, AutoStart & Start Server
+color 0A
+setlocal enabledelayedexpansion
+
+for %%I in ("%~dp0..") do set "ROOT_DIR=%%~fI"
+set "BACKEND_DIR=%ROOT_DIR%\backend"
+set "FRONTEND_DIR=%ROOT_DIR%\frontend"
+set "SELF_BAT=%~f0"
+
+:: ============================================================================
+:: MODE BACKGROUND (--bg): Dipanggil otomatis oleh file .vbs saat Windows boot
+:: ============================================================================
+if /i "%~1"=="--bg" (
+    cd /d "%BACKEND_DIR%"
+    node server.js >> "%BACKEND_DIR%\server.log" 2>&1
+    exit /b
+)
+
+:: ============================================================================
+:: MODE INTERAKTIF (Klik 2x): Setup + Build + Seed + Pasang VBS + Start Server
+:: ============================================================================
+echo ========================================================
+echo    SUBANG JOB SPACE - 1-CLICK SETUP ^& AUTOSTART SERVER
+echo ========================================================
+echo.
+
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERROR] Node.js belum terinstall. Silakan install Node.js 18+ terlebih dahulu.
+    pause
+    exit /b 1
+)
+
+echo [1/6] Menginstall dependencies backend...
+cd /d "%BACKEND_DIR%"
+call npm install --omit=dev
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERROR] Gagal install dependencies backend.
+    pause
+    exit /b 1
+)
+
+echo.
+echo [2/6] Menginstall dependencies frontend ^& build produksi...
+cd /d "%FRONTEND_DIR%"
+call npm install
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERROR] Gagal install dependencies frontend.
+    pause
+    exit /b 1
+)
+call npm run build
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERROR] Gagal build frontend.
+    pause
+    exit /b 1
+)
+
+echo.
+echo [3/6] Menyalin hasil build frontend ke backend\public...
+if exist "%BACKEND_DIR%\public" rmdir /s /q "%BACKEND_DIR%\public"
+mkdir "%BACKEND_DIR%\public"
+xcopy /E /I /Y "%FRONTEND_DIR%\dist\*" "%BACKEND_DIR%\public\" >nul
+
+echo.
+echo [4/6] Menyiapkan konfigurasi environment (backend\.env)...
+cd /d "%BACKEND_DIR%"
+if not exist ".env" (
+    copy /Y ".env.example" ".env" >nul
+    echo   -^> File backend\.env dibuat dari .env.example (default: SQLite).
+) else (
+    echo   -^> File backend\.env sudah ada, dilewati.
+)
+
+echo.
+echo [5/6] Mengecek database awal (seed)...
+findstr /B "DB_DIALECT=sqlite" ".env" >nul
+if %ERRORLEVEL% EQU 0 (
+    if not exist "%BACKEND_DIR%\data\subangjobspace.sqlite" (
+        echo   -^> Mengisi data awal database SQLite...
+        call npm run seed
+    ) else (
+        echo   -^> Database SQLite sudah ada, dilewati.
+    )
+) else (
+    echo   -^> Mode MySQL terdeteksi. Jalankan "npm run seed" di folder backend jika database masih kosong.
+)
+
+echo.
+echo [6/6] Memasang AutoStart VBS ke folder Startup Windows...
+set "STARTUP_DIR=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
+set "VBS_FILE=%STARTUP_DIR%\SubangJobSpace-AutoStart.vbs"
+
+(
+echo Set WshShell = CreateObject^("WScript.Shell"^)
+echo WshShell.CurrentDirectory = "%ROOT_DIR%"
+echo ' 0 = Hide window, False = Do not wait for script to finish
+echo WshShell.Run "cmd.exe /c ""%SELF_BAT%"" --bg", 0, False
+) > "%VBS_FILE%"
+
+if %ERRORLEVEL% EQU 0 (
+    echo   -^> VBS AutoStart terpasang di: %VBS_FILE%
+) else (
+    echo   -^> [WARNING] Gagal memasang VBS ke Startup.
+)
+
+echo.
+echo ========================================================
+echo    SELESAI! MENJALANKAN SERVER DI BACKGROUND...
+echo ========================================================
+echo Aplikasi berjalan di : http://localhost:5000
+echo Log server tersimpan : %BACKEND_DIR%\server.log
+echo AutoStart Startup    : Aktif (via SubangJobSpace-AutoStart.vbs)
+echo.
+
+wscript.exe "%VBS_FILE%"
+echo Server sudah dijalankan di background! Jendela ini aman untuk ditutup.
+pause
