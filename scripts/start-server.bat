@@ -35,13 +35,25 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
+set "NEED_BUILD=1"
+
 :: Tarik update terbaru dari GitHub jika git tersedia
 where git >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     if exist "%ROOT_DIR%\.git" (
         echo [0/6] Menarik update terbaru dari GitHub ^(git pull^)...
         cd /d "%ROOT_DIR%"
+        set "OLD_HEAD="
+        set "NEW_HEAD="
+        for /f "delims=" %%H in ('git rev-parse HEAD 2^>nul') do set "OLD_HEAD=%%H"
         git pull origin main
+        for /f "delims=" %%H in ('git rev-parse HEAD 2^>nul') do set "NEW_HEAD=%%H"
+        if defined OLD_HEAD if "!OLD_HEAD!"=="!NEW_HEAD!" (
+            if exist "%BACKEND_DIR%\public\index.html" (
+                set "NEED_BUILD=0"
+                echo   -^> Tidak ada update kode, proses build frontend dilewati!
+            )
+        )
         echo.
     )
 )
@@ -61,32 +73,36 @@ if not exist "node_modules" (
 )
 
 echo.
-echo [2/6] Mengecek dependencies frontend ^& build produksi...
-cd /d "%FRONTEND_DIR%"
-if not exist "node_modules" (
-    echo   -^> node_modules belum ada, menginstall dependencies frontend...
-    call npm install
+if "!NEED_BUILD!"=="1" (
+    echo [2/6] Mengecek dependencies frontend ^& build produksi...
+    cd /d "%FRONTEND_DIR%"
+    if not exist "node_modules" (
+        echo   -^> node_modules belum ada, menginstall dependencies frontend...
+        call npm install
+        if !ERRORLEVEL! NEQ 0 (
+            echo [ERROR] Gagal install dependencies frontend.
+            pause
+            exit /b 1
+        )
+    ) else (
+        echo   -^> node_modules frontend sudah ada, dilewati ^(tidak download ulang^).
+    )
+    echo   -^> Melakukan build produksi frontend...
+    call npm run build
     if !ERRORLEVEL! NEQ 0 (
-        echo [ERROR] Gagal install dependencies frontend.
+        echo [ERROR] Gagal build frontend.
         pause
         exit /b 1
     )
-) else (
-    echo   -^> node_modules frontend sudah ada, dilewati ^(tidak download ulang^).
-)
-echo   -^> Melakukan build produksi frontend...
-call npm run build
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Gagal build frontend.
-    pause
-    exit /b 1
-)
 
-echo.
-echo [3/6] Menyalin hasil build frontend ke backend\public...
-if exist "%BACKEND_DIR%\public" rmdir /s /q "%BACKEND_DIR%\public"
-mkdir "%BACKEND_DIR%\public"
-xcopy /E /I /Y "%FRONTEND_DIR%\dist\*" "%BACKEND_DIR%\public\" >nul
+    echo.
+    echo [3/6] Menyalin hasil build frontend ke backend\public...
+    if exist "%BACKEND_DIR%\public" rmdir /s /q "%BACKEND_DIR%\public"
+    mkdir "%BACKEND_DIR%\public"
+    xcopy /E /I /Y "%FRONTEND_DIR%\dist\*" "%BACKEND_DIR%\public\" >nul
+) else (
+    echo [2/6] ^& [3/6] Build frontend dilewati ^(sudah versi terbaru^).
+)
 
 echo.
 echo [4/6] Menyiapkan konfigurasi environment (backend\.env)...
