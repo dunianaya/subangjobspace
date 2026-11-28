@@ -35,6 +35,17 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
+:: Tarik update terbaru dari GitHub jika git tersedia
+where git >nul 2>nul
+if %ERRORLEVEL% EQU 0 (
+    if exist "%ROOT_DIR%\.git" (
+        echo [0/6] Menarik update terbaru dari GitHub ^(git pull^)...
+        cd /d "%ROOT_DIR%"
+        git pull origin main
+        echo.
+    )
+)
+
 echo [1/6] Mengecek dependencies backend...
 cd /d "%BACKEND_DIR%"
 if not exist "node_modules" (
