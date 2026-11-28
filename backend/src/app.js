@@ -17,8 +17,10 @@ app.use(cors());
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ limit: '20mb', extended: true }));
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
+// API Router (mendukung akses root /api maupun subpath /subangjobspace/api)
+const apiRouter = express.Router();
+
+apiRouter.get('/health', (req, res) => {
   res.json({
     status: 'ok',
     appName: 'Subang Job Space API Server',
@@ -26,22 +28,30 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Mounting API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/jobs', jobRoutes);
-app.use('/api/applications', applicationRoutes);
-app.use('/api/posts', postRoutes);
-app.use('/api/admin', adminRoutes);
+apiRouter.use('/auth', authRoutes);
+apiRouter.use('/users', userRoutes);
+apiRouter.use('/jobs', jobRoutes);
+apiRouter.use('/applications', applicationRoutes);
+apiRouter.use('/posts', postRoutes);
+apiRouter.use('/admin', adminRoutes);
+
+app.use('/api', apiRouter);
+app.use('/subangjobspace/api', apiRouter);
+
+// Pastikan /subangjobspace (tanpa trailing slash) diarahkan ke /subangjobspace/ agar relative assets './' tepat
+app.get('/subangjobspace', (req, res) => {
+  res.redirect(301, '/subangjobspace/');
+});
 
 // Static frontend build (jika ada di folder public/)
 const publicPath = path.join(__dirname, '../public');
 if (fs.existsSync(publicPath)) {
+  app.use('/subangjobspace', express.static(publicPath));
   app.use(express.static(publicPath));
 
   // Semua route SPA diarahkan ke index.html
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) {
+    if (req.path.startsWith('/api') || req.path.startsWith('/subangjobspace/api')) {
       return next();
     }
     res.sendFile(path.join(publicPath, 'index.html'));

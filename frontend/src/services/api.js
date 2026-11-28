@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const apiBaseURL =
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/subangjobspace')
+    ? '/subangjobspace/api'
+    : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: apiBaseURL,
   headers: {
     'Content-Type': 'application/json',
   },
