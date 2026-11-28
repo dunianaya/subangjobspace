@@ -6,7 +6,7 @@ echo    SUBANG JOB SPACE - DEPLOY CPANEL DAN SYNC DB
 echo ======================================================
 echo.
 
-cd /D "%~dp0backend"
+cd /D "%~dp0..\backend"
 
 echo [1/3] Memeriksa sintaks kode backend...
 node -c src/app.js
@@ -28,4 +28,3 @@ echo    Struktur tabel dan kolom baru otomatis disinkronkan
 echo    oleh Sequelize (sync alter) saat app aktif di cPanel.
 echo ======================================================
 pause
-

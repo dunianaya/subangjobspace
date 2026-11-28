@@ -6,7 +6,7 @@ echo         SUBANG JOB SPACE - PUSH KE GITHUB
 echo ========================================================
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 git status -s
 echo.
 set /p MSG="Masukkan pesan commit (kosongkan untuk 'update project'): "

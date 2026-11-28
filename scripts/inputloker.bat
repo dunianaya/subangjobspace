@@ -15,7 +15,7 @@ echo.
 echo Menghubungkan ke database Subang Job Space...
 echo.
 
-cd /d "%~dp0backend"
+cd /d "%~dp0..\backend"
 
 node scripts/importLoker.js
 
@@ -35,4 +35,3 @@ if %ERRORLEVEL% EQU 0 (
 
 echo.
 pause
-

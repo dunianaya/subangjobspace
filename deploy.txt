@@ -69,6 +69,41 @@ Setelah selesai, aplikasi langsung bisa diakses di:
 
 
 ------------------------------------------------------------------------
+BAGIAN 3B: CLONE & AUTOSTART DI WINDOWS SERVER (PAKAI VBS + STARTUP)
+------------------------------------------------------------------------
+Cocok untuk server Windows (remote Avica/RDP) agar server otomatis jalan
+di background tanpa jendela CMD setiap kali Windows restart/mati lampu:
+
+1. Clone repository di server (misal ke C:\xampp\htdocs\subangjobspace):
+   git clone https://github.com/dunianaya/subangjobspace.git
+   cd subangjobspace
+
+2. Jalankan setup pertama kali (install, build frontend, & seed DB):
+   scripts\setup-server.bat
+   (Setelah berjalan normal di port 5000, tutup jendela CMD-nya.)
+
+3. Pasang AutoStart VBS ke folder Startup Windows (1-klik):
+   Jalankan:
+   scripts\install-autostart.bat
+   Script ini otomatis membuat file SubangJobSpace-AutoStart.vbs di:
+   %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\
+   dengan isi memanggil scripts\autostart.bat secara tersembunyi (0, False).
+
+   (Atau jika ingin copy manual, template ada di:
+    scripts\SubangJobSpace-AutoStart.vbs — sesuaikan path foldernya.)
+
+Daftar lengkap script di folder scripts\:
+  - scripts\setup-server.bat         : Setup awal + build + seed + start (Windows)
+  - scripts\autostart.bat            : Menjalankan backend production (dipanggil .vbs)
+  - scripts\install-autostart.bat    : Pasang .vbs ke folder Startup Windows otomatis
+  - scripts\SubangJobSpace-AutoStart.vbs : Template VBScript Startup Windows
+  - scripts\start.bat                : Jalankan dev server lokal (Backend + Vite)
+  - scripts\push-github.bat          : Commit & push cepat ke GitHub
+  - scripts\deploy.bat               : Build & upload FTP ke cPanel
+  - scripts\inputloker.bat           : Import data loker dari sumber web
+
+
+------------------------------------------------------------------------
 BAGIAN 4: CARA MANUAL DI SERVER (JIKA TIDAK PAKAI setup-server.sh)
 ------------------------------------------------------------------------
 1. Clone repo:
