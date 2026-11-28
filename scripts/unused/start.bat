@@ -6,10 +6,10 @@ echo         SUBANG JOB SPACE - LOCAL DEV SERVER
 echo ========================================================
 echo.
 echo [1/2] Menjalankan Backend API Server (Port 5000)...
-start "SubangJobSpace Backend (Port 5000)" cmd /k "cd /d %~dp0..\backend && npm start"
+start "SubangJobSpace Backend (Port 5000)" cmd /k "cd /d %~dp0..\..\backend && npm start"
 
 echo [2/2] Menjalankan Frontend Vite Dev Server (Port 5173)...
-start "SubangJobSpace Frontend" cmd /k "cd /d %~dp0..\frontend && npm run dev"
+start "SubangJobSpace Frontend" cmd /k "cd /d %~dp0..\..\frontend && npm run dev"
 
 echo.
 echo ========================================================

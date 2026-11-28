@@ -6,7 +6,7 @@ echo    SUBANG JOB SPACE - DEPLOY CPANEL DAN SYNC DB
 echo ======================================================
 echo.
 
-cd /D "%~dp0..\backend"
+cd /D "%~dp0..\..\backend"
 
 echo [1/3] Memeriksa sintaks kode backend...
 node -c src/app.js
