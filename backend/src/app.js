@@ -39,8 +39,12 @@ app.use('/api', apiRouter);
 app.use('/subangjobspace/api', apiRouter);
 
 // Pastikan /subangjobspace (tanpa trailing slash) diarahkan ke /subangjobspace/ agar relative assets './' tepat
-app.get('/subangjobspace', (req, res) => {
-  res.redirect(301, '/subangjobspace/');
+app.use('/subangjobspace', (req, res, next) => {
+  const [pathname, search] = req.originalUrl.split('?');
+  if (pathname === '/subangjobspace') {
+    return res.redirect(301, `/subangjobspace/${search ? `?${search}` : ''}`);
+  }
+  next();
 });
 
 // Static frontend build (jika ada di folder public/)

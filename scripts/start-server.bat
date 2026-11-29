@@ -16,7 +16,7 @@ set "SELF_BAT=%~f0"
 :: ============================================================================
 if /i "%~1"=="--bg" (
     cd /d "%BACKEND_DIR%"
-    node server.js >> "%BACKEND_DIR%\server.log" 2>&1
+    node "%BACKEND_DIR%\server.js" >> "%BACKEND_DIR%\server.log" 2>&1
     exit /b
 )
 
@@ -148,7 +148,7 @@ if %ERRORLEVEL% EQU 0 (
 
 :: Otomatis buat config ProxyPass Apache XAMPP (jika C:\xampp\apache\conf ada)
 if exist "C:\xampp\apache\conf" (
-    set "APP_PORT=5000"
+    set "APP_PORT=5001"
     for /f "tokens=1,2 delims==" %%A in ('findstr /B "PORT=" "%BACKEND_DIR%\.env" 2^>nul') do set "APP_PORT=%%B"
     if not exist "C:\xampp\apache\conf\apps" mkdir "C:\xampp\apache\conf\apps"
     (
@@ -163,14 +163,14 @@ echo.
 echo ========================================================
 echo    SELESAI! MENJALANKAN / RESTART SERVER DI BACKGROUND...
 echo ========================================================
-echo Akses di Server      : http://localhost:5000
-echo Akses dari Luar      : http://IP_SERVER:5000
+echo Akses di Server      : http://localhost:!APP_PORT!
+echo Akses via Apache     : http://localhost/%APP_NAME%
 echo Log server tersimpan : %BACKEND_DIR%\server.log
 echo AutoStart Startup    : Aktif (via SubangJobSpace-AutoStart.vbs)
 echo.
 
-:: Hentikan proses node server.js lama (jika sedang jalan) agar port 5000 bebas
-powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*server.js*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+:: Hentikan proses node server.js lama milik subangjobspace (jika sedang jalan) agar port bebas
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*subangjobspace*server.js*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 
 wscript.exe "%VBS_FILE%"
 echo Server sudah dijalankan di background! Jendela ini aman untuk ditutup.
