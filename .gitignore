@@ -25,5 +25,4 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Personal prompt template (tidak ikut di-push ke GitHub)
-prompt.md
+
